@@ -7,6 +7,7 @@ import 'package:kasirku51/colors.dart';
 import 'package:provider/provider.dart';
 import '../providers/cart_provider.dart';
 import 'cart.dart';
+import 'product.dart';
 
 class CashierPage extends StatefulWidget {
   const CashierPage({super.key});
@@ -17,32 +18,40 @@ class CashierPage extends StatefulWidget {
 
 final List<ProductModel> products = [
   ProductModel(
-    id: '1',
+    id: 1,
+    productId: 'P001',
     image: 'https://picsum.org/id/1001538861/800/600.webp',
     name: 'Pizza Italiano',
     price: 50000,
     unit: 'pcs',
+    discount: 0.0,
   ),
   ProductModel(
-    id: '2',
+    id: 2,
+    productId: 'P002',
     image: 'https://picsum.org/id/1000886566/800/600.webp',
     name: 'Pizza Americano',
     price: 50000,
     unit: 'pcs',
+    discount: 0.0,
   ),
   ProductModel(
-    id: '3',
+    id: 3,
+    productId: 'P003',
     image: 'https://picsum.org/id/1000743419/800/600.webp',
     name: 'Pizza Indonesiano',
     price: 50000,
     unit: 'pcs',
+    discount: 0.0,
   ),
   ProductModel(
-    id: '4',
+    id: 4,
+    productId: 'P004',
     image: 'https://picsum.org/id/1000710678/800/600.webp',
     name: 'Pizza Javano',
     price: 50000,
     unit: 'pcs',
+    discount: 0.0,
   ),
 ];
 
@@ -71,6 +80,20 @@ class _CashierPageState extends State<CashierPage> {
             color: Appcolors.primary,
           ),
         ),
+        actions: [
+          IconButton(
+            tooltip: 'Kelola Produk',
+            icon: const Icon(LucideIcons.package),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const ProductPage(),
+                ),
+              );
+            },
+          ),
+        ],
       ),
       body: Column(
         children: [

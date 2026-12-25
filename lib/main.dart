@@ -4,9 +4,11 @@ import 'package:kasirku51/colors.dart';
 import 'package:provider/provider.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:sqflite_common_ffi_web/sqflite_ffi_web.dart';
-
+import 'package:kasirku51/providers/product_provider.dart';
 import 'pages/login.dart';
 import 'providers/cart_provider.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -15,12 +17,16 @@ void main() {
     databaseFactory = databaseFactoryFfiWeb;
   }
 
+
   runApp(
-    ChangeNotifierProvider(
-      create: (context) => CartProvider(), // Inisialisasi Provider
-      child: const MainApp(),
-    ),
-  );
+  MultiProvider(
+    providers: [
+      ChangeNotifierProvider(create: (_) => CartProvider()),
+      ChangeNotifierProvider(create: (_) => ProductProvider()),
+    ],
+    child: const MainApp(),
+  ),
+);
 }
 
 class MainApp extends StatelessWidget {
@@ -30,10 +36,23 @@ class MainApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      supportedLocales: const [
+        Locale('id', 'ID'),
+        Locale('en', 'US'),
+      ],
+      locale: const Locale('id', 'ID'),
       theme: ThemeData(
         scaffoldBackgroundColor: Colors.white,
-        colorScheme: ColorScheme.light(),
-        appBarTheme: const AppBarTheme(centerTitle: true, backgroundColor: Colors.white),
+        colorScheme: const ColorScheme.light(),
+        appBarTheme: const AppBarTheme(
+          centerTitle: true,
+          backgroundColor: Colors.white,
+        ),
         inputDecorationTheme: InputDecorationTheme(
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
@@ -61,7 +80,7 @@ class MainApp extends StatelessWidget {
         ),
         textButtonTheme: TextButtonThemeData(
           style: TextButton.styleFrom(
-            shape: RoundedRectangleBorder(),
+            shape: const RoundedRectangleBorder(),
             padding: const EdgeInsets.all(20),
           ),
         ),

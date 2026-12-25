@@ -42,13 +42,15 @@ class CartPage extends StatelessWidget {
                   children: [
                     IconButton(
                       icon: const Icon(Icons.remove),
-                      onPressed: () => cart.decrementQuantity(item.id),
+                      onPressed: () =>
+                          cart.decrementQuantity(int.parse(item.id)),
                     ),
                     Text('${item.quantity}',
                         style: const TextStyle(fontSize: 14)),
                     IconButton(
                       icon: const Icon(Icons.add),
-                      onPressed: () => cart.incrementQuantity(item.id),
+                      onPressed: () =>
+                          cart.incrementQuantity(int.parse(item.id)),
                     ),
                   ],
                 ),

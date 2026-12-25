@@ -7,8 +7,8 @@ class CartProvider extends ChangeNotifier {
 
   List<CartItem> get items => List.unmodifiable(_items);
 
-  int qtyOf(String id) {
-    final i = _items.indexWhere((e) => e.id == id);
+  int qtyOf(int id) {
+    final i = _items.indexWhere((e) => e.id == id.toString());
     return i >= 0 ? _items[i].quantity : 0;
   }
 
@@ -20,29 +20,30 @@ class CartProvider extends ChangeNotifier {
   double get totalPrice => totalAmount;
 
   void addToCart(ProductModel product) {
-    final i = _items.indexWhere((e) => e.id == product.id);
+    final i = _items.indexWhere((e) => e.id == product.id.toString());
     if (i >= 0) {
       _items[i].quantity++;
     } else {
       _items.add(CartItem(
-        id: product.id,
+        id: product.id.toString(),
         title: product.name,
         price: product.price.toDouble(),
-      ));
+      ))
+;
     }
     notifyListeners();
   }
 
-  void incrementQuantity(String id) {
-    final i = _items.indexWhere((e) => e.id == id);
+  void incrementQuantity(int id) {
+    final i = _items.indexWhere((e) => e.id == id.toString());
     if (i >= 0) {
       _items[i].quantity++;
       notifyListeners();
     }
   }
 
-  void decrementQuantity(String id) {
-    final i = _items.indexWhere((e) => e.id == id);
+  void decrementQuantity(int id) {
+    final i = _items.indexWhere((e) => e.id == id.toString());
     if (i >= 0) {
       if (_items[i].quantity > 1) {
         _items[i].quantity--;
@@ -52,4 +53,6 @@ class CartProvider extends ChangeNotifier {
       notifyListeners();
     }
   }
+
+  void removeFromCart(String id) {}
 }

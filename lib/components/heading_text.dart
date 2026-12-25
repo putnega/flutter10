@@ -1,5 +1,5 @@
 import 'package:kasirku51/extensions/theme_extention.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 class HeadingText extends StatelessWidget {
   const HeadingText({
