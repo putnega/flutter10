@@ -21,6 +21,7 @@ class _ManagePageState extends State<ManagePage> {
   final discountController = TextEditingController();
   final skuController = TextEditingController();
   final stockController = TextEditingController();
+  final imageController = TextEditingController();
 
   @override
   void initState() {
@@ -29,7 +30,9 @@ class _ManagePageState extends State<ManagePage> {
     final produk = widget.produk;
     if (produk != null) {
       nameController.text = produk.name;
+      imageController.text = produk.image;
       descController.text = produk.desc;
+      skuController.text = produk.productId;
       priceController.text = _formatNumber(produk.price);
       unitController.text = produk.unit;
       discountController.text = produk.discount > 0
@@ -49,6 +52,7 @@ class _ManagePageState extends State<ManagePage> {
   @override
   void dispose() {
     nameController.dispose();
+    imageController.dispose();
     descController.dispose();
     priceController.dispose();
     unitController.dispose();
@@ -69,11 +73,18 @@ class _ManagePageState extends State<ManagePage> {
     final price = double.tryParse(priceController.text.trim()) ?? 0;
     final discount = double.tryParse(discountController.text.trim()) ?? 0;
     final stock = double.tryParse(stockController.text.trim()) ?? 0;
+    if (price <= 0) {
+  ScaffoldMessenger.of(context).showSnackBar(
+    const SnackBar(content: Text('Harga harus berupa angka lebih dari 0')),
+  );
+  return;
+}
 
     bool success;
     if (widget.produk != null) {
       final updated = widget.produk!.copyWith(
         name: nameController.text.trim(),
+        image: imageController.text.trim(),
         desc: descController.text.trim(),
         price: price,
         discount: discount,
@@ -84,6 +95,7 @@ class _ManagePageState extends State<ManagePage> {
     } else {
       success = await provider.createProduct(
         name: nameController.text.trim(),
+        image: imageController.text.trim(),
         desc: descController.text.trim(),
         price: price,
         discount: discount,
@@ -122,9 +134,9 @@ class _ManagePageState extends State<ManagePage> {
               onChanged: (_) => setState(() {}),
             ),
             RegularFormInput(
-              label: 'Deskripsi',
-              controller: descController,
-              hintText: 'Masukkan Deskripsi Produk',
+              label: 'URL Gambar (opsional)',
+              controller: imageController,
+              hintText: 'Masukkan URL Gambar',
               minLines: 2,
               maxLines: 4,
               maxLength: 200,

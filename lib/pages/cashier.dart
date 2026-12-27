@@ -8,6 +8,8 @@ import 'package:provider/provider.dart';
 import '../providers/cart_provider.dart';
 import 'cart.dart';
 import 'product.dart';
+import '../helpers/database_helper.dart';
+import '../components/product_image.dart';
 
 class CashierPage extends StatefulWidget {
   const CashierPage({super.key});
@@ -58,6 +60,20 @@ final List<ProductModel> products = [
 class _CashierPageState extends State<CashierPage> {
   final SearchController controller = SearchController();
 
+late Future<List<ProductModel>> _productsFuture;
+
+@override
+void initState() {
+  super.initState();
+  _productsFuture = DatabaseHelper().getProducts();
+}
+
+void _reload() {
+  setState(() {
+    _productsFuture = DatabaseHelper().getProducts();
+  });
+}
+
   @override
   void dispose() {
     controller.dispose();
@@ -84,14 +100,14 @@ class _CashierPageState extends State<CashierPage> {
           IconButton(
             tooltip: 'Kelola Produk',
             icon: const Icon(LucideIcons.package),
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => const ProductPage(),
-                ),
-              );
-            },
+            onPressed: () async {
+  await Navigator.push(
+    context,
+    MaterialPageRoute(builder: (_) => const ProductPage()),
+  );
+  if (!mounted) return;
+  _reload();
+},
           ),
         ],
       ),
@@ -100,77 +116,101 @@ class _CashierPageState extends State<CashierPage> {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
             child: RegularFormInput(
+              onChanged: (_) => setState(() {}),
               controller: controller,
               hintText: 'Search by product name or SKU',
               icon: Icon(LucideIcons.search, size : 22),
             ),
           ),
           Expanded(
-            child: GridView.builder(
-              padding: const EdgeInsets.fromLTRB(24, 12, 24, 100),
-              itemCount: products.length,
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                mainAxisSpacing: 12,
-                crossAxisSpacing: 12,
-                childAspectRatio: 3 / 4,
+            child: FutureBuilder<List<ProductModel>>(
+              future: _productsFuture,
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+                if (snapshot.hasError) {
+                  return Center(child: Text('Error: ${snapshot.error}'));
+                }
+                final q = controller.text.trim().toLowerCase();
+final products = (snapshot.data ?? [])
+    .where((p) =>
+        p.name.toLowerCase().contains(q) ||
+        p.productId.toLowerCase().contains(q))
+    .toList();
+                if (products.isEmpty) {
+                  return const Center(
+                    child: Text('Belum ada produk. Tambahkan lewat Kelola Produk.'),
+                  );
+                }
+                return GridView.builder(
+                  padding: const EdgeInsets.fromLTRB(24, 12, 24, 100),
+                  itemCount: products.length,
+                  gridDelegate:
+                      const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 2,
+                    mainAxisSpacing: 12,
+                    crossAxisSpacing: 12,
+                    childAspectRatio: 3 / 4,
+                  ),
+                  itemBuilder: (context, index) {
+  final product = products[index];
+  final qty = context.watch<CartProvider>().qtyOf(product.id);
+  return Container(
+    padding: const EdgeInsets.all(10),
+    decoration: BoxDecoration(
+      border: Border.all(color: Appcolors.primary),
+      borderRadius: BorderRadius.circular(12),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 8,
+      children: [
+        Expanded(
+          child: Container(
+            width: double.infinity,
+            decoration: BoxDecoration(
+              border: Border.all(color: Appcolors.primary),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(10),
+              child: ProductImage(url: product.image),
+            ),
+          ),
+        ),
+        Text(
+          product.name,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(fontWeight: FontWeight.w600),
+        ),
+        Text(
+          NumberFormat.currency(
+            locale: 'id',
+            symbol: 'Rp ',
+            decimalDigits: 0,
+          ).format(product.price),
+        ),
+        QtyControl(
+          qty: qty,
+          onMinus: () =>
+              context.read<CartProvider>().decrementQuantity(product.id),
+          onPlus: () {
+            context.read<CartProvider>().addToCart(product);
+            ScaffoldMessenger.of(context).hideCurrentSnackBar();
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text('${product.name} masuk keranjang!'),
+                duration: const Duration(seconds: 1),
               ),
-              itemBuilder: (context, index) {
-                final product = products[index];
-                final qty = context.watch<CartProvider>().qtyOf(product.id);
-                return Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    border: Border.all(color: Appcolors.primary),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: 8,
-                    children: [
-                      Expanded(
-                        child: Container(
-                          width: double.infinity,
-                          decoration: BoxDecoration(
-                            border: Border.all(color: Appcolors.primary),
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(10),
-                            child: Image.network(
-                              product.image,
-                              fit: BoxFit.cover,
-                            ),
-                          ),
-                        ),
-                      ),
-                      Text(
-                        product.name,
-                        style: const TextStyle(fontWeight: FontWeight.w600),
-                      ),
-                      Text(NumberFormat.currency(
-                        locale: 'id',
-                        symbol: 'Rp ',
-                        decimalDigits: 0,
-                      ).format(product.price)),
-                      QtyControl(
-                        qty: qty,
-                        onMinus: () => context
-                            .read<CartProvider>()
-                            ..decrementQuantity(product.id),
-                        onPlus: () {
-                          context.read<CartProvider>().addToCart(product);
-                          ScaffoldMessenger.of(context).hideCurrentSnackBar();
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text('${product.name} masuk keranjang!'),
-                              duration: const Duration(seconds: 1),
-                            ),
-                          );
-                        },
-                      ),
-                    ],
-                  ),
+            );
+          },
+        ),
+      ],
+    ),
+  );
+                  },
                 );
               },
             ),

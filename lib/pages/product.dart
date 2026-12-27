@@ -4,6 +4,8 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../helpers/database_helper.dart';
 import '../models/product_model.dart';
 import 'manage_page.dart';
+import 'package:kasirku51/colors.dart';
+import '../components/product_image.dart';
 
 class ProductPage extends StatefulWidget {
   const ProductPage({super.key});
@@ -32,6 +34,7 @@ class _ProductPageState extends State<ProductPage> {
       context,
       MaterialPageRoute(builder: (_) => ManagePage(produk: product)),
     );
+    if (!mounted) return;
     _reload(); // tugas 5: daftar langsung ter-refresh
   }
 
@@ -91,37 +94,79 @@ class _ProductPageState extends State<ProductPage> {
           if (products.isEmpty) {
             return const Center(child: Text('Belum ada produk.'));
           }
-          return ListView.builder(
-            padding: const EdgeInsets.all(24),
-            itemCount: products.length,
-            itemBuilder: (context, index) {
-              final p = products[index];
-              return Card(
-                child: ListTile(
-                  leading: const Icon(LucideIcons.package),
-                  title: Text(p.name),
-                  subtitle: Text(p.unit),
-                  onTap: () => _openForm(p),
-                  trailing: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                    NumberFormat.currency(
-                      locale: 'id',
-                      symbol: 'Rp ',
-                      decimalDigits: 0,
-                    ).format(p.price),
+          return GridView.builder(
+  padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
+  itemCount: products.length,
+  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+    crossAxisCount: 2,
+    mainAxisSpacing: 12,
+    crossAxisSpacing: 12,
+    childAspectRatio: 3 / 4.4,
+  ),
+  itemBuilder: (context, index) {
+    final p = products[index];
+    return Container(
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        border: Border.all(color: Appcolors.primary),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 6,
+        children: [
+          Expanded(
+            child: Container(
+              decoration: BoxDecoration(
+                border: Border.all(color: Appcolors.primary),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(10),
+                child: ProductImage(url: p.image),
+              ),
+            ),
+          ),
+          Text(
+            p.name,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontWeight: FontWeight.w600),
+          ),
+          Text(
+            NumberFormat.currency(
+              locale: 'id',
+              symbol: 'Rp ',
+              decimalDigits: 0,
+            ).format(p.price),
+          ),
+          Text(
+            'Stok ${p.stock.toStringAsFixed(0)} ${p.unit}',
+            style: const TextStyle(fontSize: 12, color: Colors.grey),
+          ),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: () => _openForm(p),
+                  style: OutlinedButton.styleFrom(
+                    fixedSize: const Size.fromHeight(32),
+                    padding: EdgeInsets.zero,
                   ),
-                      IconButton(
-                        icon: const Icon(Icons.delete_outline),
-                        onPressed: () => _confirmDelete(p),
-                      ),
-                    ],
-                  ),
+                  child: const Text('Edit', style: TextStyle(fontSize: 12)),
                 ),
-              );
-            },
-          );
+              ),
+              IconButton(
+                icon: const Icon(Icons.delete_outline),
+                onPressed: () => _confirmDelete(p),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  },
+);
         },
       ),
     );

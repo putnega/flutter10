@@ -147,7 +147,9 @@ class ProductProvider with ChangeNotifier {
       await _repository.createProduct(
         ProductModel(
           id: 0,
-          productId: sku.trim(),
+          productId: sku.trim().isEmpty
+    ? 'P${DateTime.now().millisecondsSinceEpoch}'
+    : sku.trim(),
           name: name.trim(),
           price: price,
           discount: discount,
