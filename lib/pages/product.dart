@@ -27,6 +27,45 @@ class _ProductPageState extends State<ProductPage> {
     });
   }
 
+  Future<void> _openForm([ProductModel? product]) async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => ManagePage(produk: product)),
+    );
+    _reload(); // tugas 5: daftar langsung ter-refresh
+  }
+
+  Future<void> _confirmDelete(ProductModel p) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Hapus Produk'),
+        content: Text('Yakin ingin menghapus "${p.name}"?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Batal'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Hapus'),
+          ),
+        ],
+      ),
+    );
+
+    if (ok == true) {
+      await DatabaseHelper().deleteProduct(p.id);
+      if (!mounted) return;
+      _reload(); // tugas 5
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('${p.name} dihapus')),
+      );
+    }
+  }
+
+
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -35,13 +74,7 @@ class _ProductPageState extends State<ProductPage> {
         actions: [
           IconButton(
             icon: const Icon(LucideIcons.plus),
-            onPressed: () async {
-              await Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const ManagePage(produk: null)),
-              );
-              _reload(); // muat ulang setelah kembali dari form
-            },
+            onPressed: () => _openForm(),
           ),
         ],
       ),
@@ -68,12 +101,22 @@ class _ProductPageState extends State<ProductPage> {
                   leading: const Icon(LucideIcons.package),
                   title: Text(p.name),
                   subtitle: Text(p.unit),
-                  trailing: Text(
+                  onTap: () => _openForm(p),
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
                     NumberFormat.currency(
                       locale: 'id',
                       symbol: 'Rp ',
                       decimalDigits: 0,
                     ).format(p.price),
+                  ),
+                      IconButton(
+                        icon: const Icon(Icons.delete_outline),
+                        onPressed: () => _confirmDelete(p),
+                      ),
+                    ],
                   ),
                 ),
               );

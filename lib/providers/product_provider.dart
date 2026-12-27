@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import '../models/product_model.dart';
+import '../helpers/database_helper.dart';
 
 abstract class ProductRepository {
   Future<ProductFetchResult> fetchProducts({
@@ -218,23 +219,43 @@ class ProductProvider with ChangeNotifier {
 }
 
 class LocalProductRepository implements ProductRepository {
+  final DatabaseHelper _dbHelper = DatabaseHelper();
+
   @override
   Future<ProductFetchResult> fetchProducts({
     required String query,
     required int page,
     required int limit,
   }) async {
-    return const ProductFetchResult(items: [], totalItems: 0, hasMore: false);
+    final all = await _dbHelper.getProducts();
+    final q = query.trim().toLowerCase();
+    final filtered = q.isEmpty
+        ? all
+        : all.where((p) => p.name.toLowerCase().contains(q) || p.productId.toLowerCase().contains(q)).toList();
+    final start = (page - 1) * limit;
+    final items = filtered.skip(start).take(limit).toList();
+
+    return ProductFetchResult(
+      items: items,
+      totalItems: filtered.length,
+      hasMore: start + limit < filtered.length,
+    );
   }
 
   @override
-  Future<void> createProduct(ProductModel product) async {}
+  Future<void> createProduct(ProductModel product) async {
+    await _dbHelper.insertProduct(product);
+  }
 
   @override
-  Future<void> updateProduct(ProductModel product) async {}
+  Future<void> updateProduct(ProductModel product) async {
+    await _dbHelper.updateProduct(product);
+  }
 
   @override
-  Future<void> deleteProduct(int id) async {}
+  Future<void> deleteProduct(int id) async {
+    await _dbHelper.deleteProduct(id);
+  }
 
   @override
   Future<List<ProductModel>> getUnsyncedProducts() async => [];
